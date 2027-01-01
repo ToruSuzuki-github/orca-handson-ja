@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orca導入手順（Windows 11 Home × Claude Pro）</title>
+<style>:root{
+  --bg:#f7f7f5; --paper:#ffffff; --ink:#1f2328; --sub:#59636e; --line:#e3e4e1;
+  --accent:#0b6bcb; --accent-soft:#e8f1fb; --orca:#0e3a5b; --star:#d98a00;
+  --warn:#b54708; --warn-soft:#fff4e5; --teach:#6941c6; --teach-soft:#f4f0ff; --note-soft:#eef6f2; --note:#1a7f55;
+  --code-bg:#f3f4f6; --toc-w:300px;
+}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:84px}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  font-size:16px; line-height:1.85; -webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.top{position:sticky; top:0; z-index:30; background:linear-gradient(135deg,#0e3a5b 0%,#13608f 70%,#1b84b8 100%); color:#fff; box-shadow:0 2px 12px rgba(14,58,91,.25)}
+.top-in{display:flex; align-items:center; gap:20px; padding:10px 22px; min-height:60px}
+.brand{display:flex; flex-direction:column; line-height:1.35; min-width:0; flex:1}
+.brand .kicker{font-size:11.5px; letter-spacing:.14em; opacity:.85}
+.brand .ttl{font-size:17px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.prog{display:flex; align-items:center; gap:10px; font-size:13px; white-space:nowrap}
+.prog .bar{width:160px; height:8px; border-radius:6px; background:rgba(255,255,255,.25); overflow:hidden}
+.prog .bar i{display:block; height:100%; width:0; background:#7ee2a8; transition:width .3s}
+#menu-btn{display:none}
+.wrap{display:flex; align-items:flex-start}
+#tabs{position:sticky; top:60px; flex:0 0 290px; height:calc(100vh - 60px); overflow-y:auto; background:#f0f3f6; border-right:1px solid var(--line); padding:14px 10px 30px}
+.grp{margin-bottom:12px}
+.grp-h{display:flex; justify-content:space-between; align-items:baseline; font-size:12px; font-weight:700; color:#0e3a5b; letter-spacing:.06em; padding:4px 10px}
+.grp-h span{font-weight:400; color:var(--sub); letter-spacing:0}
+#tabs ul{list-style:none; margin:0; padding:0}
+.tab-btn{width:100%; display:flex; align-items:center; gap:8px; text-align:left; font:inherit; font-size:14px; line-height:1.45; color:#24292f; background:none; border:0; border-radius:8px; padding:8px 10px; cursor:pointer}
+.tab-btn:hover{background:#e2e8ee}
+.tab-btn[aria-selected="true"]{background:#fff; color:#0b4f86; font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.08); outline:2px solid #b6d4f0}
+.tab-btn .tl{flex:1}
+.tab-btn .tt{font-size:11px; color:var(--sub); font-weight:400; white-space:nowrap}
+.tick{flex:0 0 16px; width:16px; height:16px; border-radius:50%; border:2px solid #b8c2cc; display:inline-block}
+.tab-btn.done .tick, .tick.demo{border-color:#1a7f55; background:#1a7f55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat}
+.tick.demo{vertical-align:-3px; margin-right:4px}
+.legend{font-size:12px; color:var(--sub); margin:14px 10px 0; line-height:1.9}
+.about{margin:14px 6px 0; font-size:12.5px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 10px}
+.about summary{cursor:pointer; color:#0e3a5b; font-weight:600}
+.about .meta p{margin:6px 0; line-height:1.6}
+main{flex:1; min-width:0; padding:26px 34px 60px}
+.panel{max-width:980px; margin:0 auto; background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:8px 44px 30px; animation:fade .18s ease}
+@keyframes fade{from{opacity:.3; transform:translateY(4px)} to{opacity:1; transform:none}}
+.crumb{font-size:12.5px; color:var(--sub); margin:18px 0 -8px}
+.panel > h2:first-of-type, .panel h2:first-of-type{margin-top:18px}
+h2[data-break]{margin-top:48px}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 18px}
+.chips a{font-size:12.5px; text-decoration:none; color:#0b4f86; background:#eef5fc; border:1px solid #cfe2f5; border-radius:14px; padding:3px 11px; line-height:1.5}
+.chips a:hover{background:#dcebf9}
+.pager{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line)}
+.pg{font:inherit; font-size:14px; background:#f6f8fa; border:1px solid #d0d7de; border-radius:10px; padding:10px 14px; cursor:pointer; max-width:38%; text-align:left; line-height:1.45}
+.pg.next{text-align:right; background:#0b6bcb; color:#fff; border-color:#0b6bcb}
+.pg.next .star{color:#ffd166}
+.pg:hover{filter:brightness(.96)}
+.done-btn{font:inherit; font-size:13.5px; border:1px solid #1a7f55; color:#1a7f55; background:#fff; border-radius:20px; padding:8px 16px; cursor:pointer; white-space:nowrap}
+.done-btn.on{background:#1a7f55; color:#fff}
+#tabs .star{color:var(--star)}
+@media (max-width: 980px){
+  .prog .bar{width:70px}
+  .brand .ttl{font-size:14.5px}
+  #menu-btn{display:block; font:inherit; font-size:13.5px; color:#fff; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); border-radius:18px; padding:6px 12px; cursor:pointer; white-space:nowrap}
+  #tabs{position:fixed; top:60px; left:0; bottom:0; height:auto; width:86vw; max-width:340px; z-index:25; transform:translateX(-105%); transition:transform .2s; box-shadow:6px 0 24px rgba(0,0,0,.25)}
+  body.menu-open #tabs{transform:none}
+  main{padding:14px 8px 40px}
+  .panel{padding:4px 16px 22px; border-radius:12px}
+  h2{margin:30px -6px 12px; font-size:20px}
+  .pager{flex-wrap:wrap} .pg{max-width:none; flex:1 1 40%} .done-btn{order:3; flex:1 1 100%}
+  .prog span{display:none}
+}
+@media print{
+  .top,#tabs,.pager,.chips{display:none} main{padding:0} .panel{display:block!important; border:0; padding:0}
+  .panel[hidden]{display:block!important}
+}
+h2{font-size:24px; margin:56px -20px 18px; padding:14px 20px; border-radius:10px; background:#f1f5f9; border-left:6px solid var(--orca); line-height:1.45}
+h2.module{background:var(--accent-soft); border-left-color:var(--accent)}
+h2.optional{background:#f5f3ef; border-left-color:#9a8f7a}
+h2.appendix{background:#f4f4f4; border-left-color:#8c959f}
+h3{font-size:19px; margin:34px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--line)}
+h4{font-size:16px; margin:24px 0 8px}
+p{margin:10px 0}
+ul,ol{padding-left:1.6em} li{margin:4px 0}
+strong{font-weight:700}
+.star{color:var(--star); font-weight:700}
+code{font-family:"Cascadia Code","Consolas","Menlo",monospace; font-size:.9em; background:var(--code-bg); padding:1px 6px; border-radius:5px}
+.code{margin:14px 0; border:1px solid #d0d7de; border-radius:10px; overflow:hidden; background:#0f1720}
+.code-head{display:flex; justify-content:space-between; align-items:center; padding:6px 12px; background:#1b2733; color:#9fb3c8; font-size:12px}
+.code-head .copy{font:inherit; font-size:12px; color:#dbe7f1; background:#2b3a49; border:1px solid #3c4f61; border-radius:6px; padding:2px 10px; cursor:pointer}
+.code-head .copy:hover{background:#36495c}
+.code pre{margin:0; padding:14px 16px; overflow-x:auto; max-height:520px}
+.code pre code{background:none; padding:0; color:#e6edf3; font-size:13.5px; line-height:1.6; white-space:pre}
+.code:has(.lang-text) {background:#fffdf5; border-color:#ecd9a5}
+.code:has(.lang-text) .code-head{background:#fbf0cf; color:#7a5c00}
+.code:has(.lang-text) .code-head .copy{background:#fff; color:#7a5c00; border-color:#e2c675}
+.code:has(.lang-text) pre code{color:#3b2f00; white-space:pre-wrap}
+.table-wrap{overflow-x:auto; margin:14px 0; border:1px solid var(--line); border-radius:10px}
+table{border-collapse:collapse; width:100%; font-size:14.5px; line-height:1.65}
+th,td{padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left}
+th{background:#f6f8fa; font-weight:700; white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafbfc}
+blockquote{margin:16px 0; padding:10px 16px; border-left:4px solid #8c959f; background:#f6f8fa; border-radius:0 10px 10px 0; color:#333}
+blockquote.callout.warn{border-left-color:var(--warn); background:var(--warn-soft)}
+blockquote.callout.teacher{border-left-color:var(--teach); background:var(--teach-soft)}
+blockquote.callout.note{border-left-color:var(--note); background:var(--note-soft)}
+blockquote p{margin:6px 0}
+figure.diagram{margin:18px 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:#fcfcfd; overflow-x:auto; text-align:center}
+pre.mermaid{margin:0; background:none; font-family:inherit; white-space:pre}
+pre.mermaid:not([data-processed]){color:#8c959f; font-size:12px; text-align:left}
+input[type=checkbox]{transform:translateY(2px)}
+
+figure.diagram:has(svg[aria-roledescription="gantt"]){text-align:left}
+figure.diagram svg[aria-roledescription="gantt"]{max-width:none!important}
+figure.diagram svg[aria-roledescription="gantt"] .taskText{font-size:13px!important}
+figure.diagram svg[aria-roledescription="gantt"] .tick text{font-size:12px}
+figure.diagram:has(svg[aria-roledescription="gantt"])::before{content:"← 横にスクロールできます →"; display:block; position:sticky; left:0; font-size:12px; color:var(--sub); margin-bottom:6px}
+details.fold{margin:16px 0; border:1px solid var(--line); border-radius:10px; background:#fafbfc}
+details.fold > summary{cursor:pointer; padding:10px 14px; font-weight:600; color:#0b4f86; list-style:none}
+details.fold > summary::-webkit-details-marker{display:none}
+details.fold > summary::before{content:"▶"; display:inline-block; font-size:11px; margin-right:8px; transition:transform .15s}
+details.fold[open] > summary::before{transform:rotate(90deg)}
+details.fold > summary:hover{background:#eef5fc; border-radius:10px}
+details.fold .table-wrap{margin:0 12px 12px; background:#fff}
+@media print{ details.fold > *{display:block} }
+/* ===== 深い海とシャチ（白黒＋深海の青）のテーマ ===== */
+:root{
+  --bg:#e9f0f4; --paper:#ffffff; --ink:#0d1b26; --sub:#56697a; --line:#d6e1e8;
+  --accent:#0a7c97; --accent-soft:#e3f4f8; --orca:#04131f; --star:#e0a100;
+  --warn:#b54708; --warn-soft:#fff4e5; --teach:#5b4bc4; --teach-soft:#f2f0ff; --note:#0d7f6b; --note-soft:#e8f6f3; --code-bg:#eef3f6;
+}
+body{background:linear-gradient(180deg,#e9f0f4 0%,#dfe9f0 100%) fixed}
+.top{background:
+  radial-gradient(ellipse 60% 140% at 85% -40%, rgba(64,196,220,.35), transparent 60%),
+  linear-gradient(180deg,#07192a 0%,#0b2d47 55%,#103f60 100%);
+  box-shadow:0 2px 14px rgba(7,25,42,.4); border-bottom:2px solid #ffffff}
+.brand .kicker::before{content:""; display:inline-block; width:22px; height:10px; margin-right:8px; vertical-align:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 20'%3E%3Cpath d='M2 12c6-8 18-10 30-6l6-5-1 7c3 1 5 2 5 3-6 2-12 3-20 3-8 0-14-1-20-2z' fill='%23000'/%3E%3Cellipse cx='28' cy='8' rx='3' ry='1.6' fill='%23fff'/%3E%3Cpath d='M10 13c5 2 12 2 18 1-6 3-13 3-18-1z' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}
+.prog .bar{background:rgba(255,255,255,.18)} .prog .bar i{background:#5fe0ee}
+.ck-prog{display:flex; align-items:center; gap:12px; margin:14px 0; font-size:14px; color:var(--sub); white-space:nowrap}
+.ck-prog .bar{flex:1; height:8px; border-radius:6px; background:var(--line); overflow:hidden}
+.ck-prog .bar i{display:block; height:100%; width:0; background:#12988a; transition:width .3s}
+#tabs{background:linear-gradient(180deg,#0b2234 0%,#0e3049 60%,#134262 100%); border-right:0}
+.grp-h{color:#ffffff} .grp-h span{color:#7fa3ba}
+.tab-btn{color:#cfe0eb} .tab-btn:hover{background:rgba(255,255,255,.07)}
+.tab-btn[aria-selected="true"]{background:#ffffff; color:#04131f; outline:0; box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.tab-btn[aria-selected="true"] .tt{color:#56697a}
+.tab-btn .tt{color:#7fa3ba}
+.tick{border-color:#5b7b90}
+.tab-btn.done .tick, .tick.demo{border-color:#5fe0ee; background-color:#0a7c97}
+.legend{color:#9fbccd}
+.about{background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.14); color:#cfe0eb} .about summary{color:#ffffff}
+.about .meta a{color:#8fe6f0}
+#tabs .star{color:#ffc94a}
+.panel{border-color:#d6e1e8; box-shadow:0 4px 18px rgba(4,19,31,.06)}
+h2{background:#f1f5f8; border-left:6px solid #0c2a40}
+h2.module{background:linear-gradient(90deg,#0c2a40 0%,#15476b 100%); color:#ffffff; border-left:6px solid #5fe0ee}
+h2.module code{background:rgba(255,255,255,.15); color:#fff}
+h2.optional{background:linear-gradient(90deg,#1d4762 0%,#356a8a 100%); color:#ffffff; border-left:6px solid #b9e9f0}
+h2.appendix{background:#eef2f5; border-left-color:#7f97a8}
+h2 .star{color:#ffc94a}
+h3{border-bottom:2px solid #d6e1e8}
+h3::before{content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:#0a7c97; margin-right:10px; vertical-align:3px}
+th{background:#eaf2f6}
+.code{background:#081a2a; border-color:#143450}
+.code-head{background:#0d2638; color:#8fb3c9}
+.code-head .copy{background:#0d2c44; border-color:#1d4a6a; color:#e3f4f8}
+figure.diagram{background:#fbfdfe}
+.chips a{background:#e3f4f8; border-color:#bfe5ee; color:#075f74}
+.chips a:hover{background:#cdeef5}
+.pg.next{background:#0c2a40; border-color:#0c2a40}
+.pg.next .star{color:#ffc94a}
+.done-btn{border-color:#0a7c97; color:#0a7c97} .done-btn.on{background:#0a7c97; color:#fff}
+details.fold > summary{color:#075f74}
+#menu-btn{background:rgba(255,255,255,.12)}
+
+.checklist{list-style:none; padding:0; margin:16px 0}
+.checklist li{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 14px; margin:8px 0; border:1px solid var(--line); border-radius:10px; background:#fbfdfe}
+.checklist li.on{background:#e8f6f3; border-color:#b7e1d7}
+.checklist label{display:flex; align-items:flex-start; gap:10px; flex:1; min-width:240px; cursor:pointer}
+.checklist input{width:20px; height:20px; margin-top:4px; accent-color:#12988a; flex:0 0 auto}
+.checklist li.on .ct{color:#3d5566}
+.checklist .go{font:inherit; font-size:12.5px; color:#075f74; background:#e3f4f8; border:1px solid #bfe5ee; border-radius:14px; padding:3px 11px; cursor:pointer; white-space:nowrap}
+.checklist .go:hover{background:#cdeef5}
+.small{font-size:13px; color:var(--sub)}
+.linkish{font:inherit; font-size:13px; color:var(--accent); background:none; border:0; padding:0 0 0 8px; cursor:pointer; text-decoration:underline}
+li.fold-li{list-style:none; margin-left:-1.2em}
+details.fold .fold-in{padding:0 14px 8px}
+details.fold .fold-in .table-wrap{margin:0 0 10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="kicker">Orca 導入手順</span><span class="ttl">Windows 11 Home × Claude Pro で Orca と Claude Code を使えるようにする</span></div>
+    <div class="prog"><div class="bar"><i id="prog-bar"></i></div><span id="prog-text"></span></div>
+    <button type="button" id="menu-btn" aria-expanded="false">☰ 章を選ぶ</button>
+  </div>
+</header>
+<div class="wrap">
+  <nav id="tabs" role="tablist" aria-label="章">
+<div class="grp"><div class="grp-h">はじめに</div><ul>
+<li><button type="button" class="tab-btn" role="tab" data-key="check" aria-controls="panel-check"><span class="tick" aria-hidden="true"></span><span class="tl">進捗チェックリスト</span></button></li>
+<li><button type="button" class="tab-btn" role="tab" data-key="about" aria-controls="panel-about"><span class="tick" aria-hidden="true"></span><span class="tl">Orcaとは</span></button></li>
+<li><button type="button" class="tab-btn" role="tab" data-key="trust" aria-controls="panel-trust"><span class="tick" aria-hidden="true"></span><span class="tl">提供元と信頼性</span></button></li>
+</ul></div>
+<div class="grp"><div class="grp-h">導入手順</div><ul>
+<li><button type="button" class="tab-btn" role="tab" data-key="prep" aria-controls="panel-prep"><span class="tick" aria-hidden="true"></span><span class="tl">1. 事前準備</span></button></li>
+<li><button type="button" class="tab-btn" role="tab" data-key="user" aria-controls="panel-user"><span class="tick" aria-hidden="true"></span><span class="tl">2. 専用ユーザーを作る</span></button></li>
+<li><button type="button" class="tab-btn" role="tab" data-key="newuser" aria-controls="panel-newuser"><span class="tick" aria-hidden="true"></span><span class="tl">3. 新しいユーザーでの準備</span></button></li>
+<li><button type="button" class="tab-btn" role="tab" data-key="claude" aria-controls="panel-claude"><span class="tick" aria-hidden="true"></span><span class="tl">4. Claude Code を入れる</span></button></li>
+<li><button type="button" class="tab-btn" role="tab" data-key="orca" aria-controls="panel-orca"><span class="tick" aria-hidden="true"></span><span class="tl">5. Orca を入れる</span></button></li>
+<li><button type="button" class="tab-btn" role="tab" data-key="link" aria-controls="panel-link"><span class="tick" aria-hidden="true"></span><span class="tl">6. 連携を確認する</span></button></li>
+</ul></div>
+<div class="grp"><div class="grp-h">困ったとき・後片付け</div><ul>
+<li><button type="button" class="tab-btn" role="tab" data-key="trouble" aria-controls="panel-trouble"><span class="tick" aria-hidden="true"></span><span class="tl">注意点とトラブル対処</span></button></li>
+<li><button type="button" class="tab-btn" role="tab" data-key="cleanup" aria-controls="panel-cleanup"><span class="tick" aria-hidden="true"></span><span class="tl">専用ユーザーを削除する</span></button></li>
+</ul></div>
+<div class="grp"><div class="grp-h">付録</div><ul>
+<li><button type="button" class="tab-btn" role="tab" data-key="refs" aria-controls="panel-refs"><span class="tick" aria-hidden="true"></span><span class="tl">出典</span></button></li>
+</ul></div>
+    <div class="legend"><span class="tick demo"></span> 完了にした章<br>上のバーは完了にした章の数</div>
+    <details class="about"><summary>この資料について</summary><div class="meta">
+<p><strong>対象環境</strong>：Windows 11 Home（Arm版を含む）／ Orca（Windows 版デスクトップアプリ）／ Claude Code（Claude Pro）<br>
+<strong>関連資料</strong>：導入が終わったら「Orca 入門ハンズオン」に進みます。<br>
+<strong>情報の基準日</strong>：2026-12-29 時点の公式ドキュメントと、この PC での実際の作業結果。画面のラベルやコマンドの出力はバージョンで変わることがあります。</p>
+<p><strong>ライセンス</strong>：この資料の文章と図は <a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="license noopener">CC BY 4.0</a>、サンプルコード（コードとコマンドの欄の内容）は <a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT License</a> で利用できます。製品名、ロゴは対象外で、権利は各社にあります。</p>
+</div></details>
+  </nav>
+  <main id="content">
+<section class="panel" role="tabpanel" id="panel-check" data-key="check" hidden>
+<div class="crumb">はじめに</div>
+<h2 class="">進捗チェックリスト</h2>
+<p>Windows 11 HomeにOrcaを入れ、Claude ProのサブスクリプションでClaude Codeを動かすまでの手順です。ハンズオン専用のWindowsユーザーを作り、そのユーザーで作業する流れを推奨しています。所要時間は1時間ほどです。ユーザーの作成と、GitやNode.jsなどPC全体に入るソフトのインストールには、管理者権限（普段のユーザーのパスワード）が必要です。WSLは不要です。</p>
+<p>進める順番は、専用ユーザーの作成 → 新しいユーザーでの準備 → Claude Code → Orca → 連携の確認、です。</p>
+
+<p>終わった項目にチェックを入れてください。チェックはこのブラウザに保存されるので、開き直しても消えません。</p>
+<div class="ck-prog"><div class="bar"><i id="ck-bar"></i></div><span id="ck-text"></span></div>
+<ul class="checklist">
+<li><label><input type="checkbox" class="ck" data-id="c01"><span class="ct">専用ユーザーを作る</span></label><button type="button" class="go" data-go="user">2. 専用ユーザーを作る →</button></li>
+<li><label><input type="checkbox" class="ck" data-id="c02"><span class="ct">専用ユーザーにClaudeアプリを入れてログインする（任意）</span></label><button type="button" class="go" data-go="newuser">3. 新しいユーザーでの準備 →</button></li>
+<li><label><input type="checkbox" class="ck" data-id="c03"><span class="ct">専用ユーザーで、入っているものを確認する</span></label><button type="button" class="go" data-go="newuser">3. 新しいユーザーでの準備 →</button></li>
+<li><label><input type="checkbox" class="ck" data-id="c04"><span class="ct">足りないもの（Git / Node.js / Codex CLI / VS Code）を入れる</span></label><button type="button" class="go" data-go="newuser">3. 新しいユーザーでの準備 →</button></li>
+<li><label><input type="checkbox" class="ck" data-id="c05"><span class="ct"><code>git config</code> で名前とメールアドレスを設定する</span></label><button type="button" class="go" data-go="newuser">3. 新しいユーザーでの準備 →</button></li>
+<li><label><input type="checkbox" class="ck" data-id="c06"><span class="ct">Claude Codeを入れる</span></label><button type="button" class="go" data-go="claude">4. Claude Code を入れる →</button></li>
+<li><label><input type="checkbox" class="ck" data-id="c07"><span class="ct">Claude Proのアカウントでログインし、<code>/status</code> で確認する</span></label><button type="button" class="go" data-go="claude">4. Claude Code を入れる →</button></li>
+<li><label><input type="checkbox" class="ck" data-id="c08"><span class="ct">Orcaを入れる</span></label><button type="button" class="go" data-go="orca">5. Orca を入れる →</button></li>
+<li><label><input type="checkbox" class="ck" data-id="c09"><span class="ct">Orcaの初期設定をする（既定シェル、自動更新、利用統計オフ、スマホ連携なし、権限は「承認を求める」）</span></label><button type="button" class="go" data-go="orca">5. Orca を入れる →</button></li>
+<li><label><input type="checkbox" class="ck" data-id="c10"><span class="ct">Orcaの画面でClaudeの利用量が表示されることを確認する</span></label><button type="button" class="go" data-go="link">6. 連携を確認する →</button></li>
+<li><label><input type="checkbox" class="ck" data-id="c11"><span class="ct">ハンズオンを実施する</span></label></li>
+<li><label><input type="checkbox" class="ck" data-id="c12"><span class="ct">Codexのサンドボックスを片付ける（サンドボックスを作った場合）</span></label><button type="button" class="go" data-go="cleanup">専用ユーザーを削除する →</button></li>
+<li><label><input type="checkbox" class="ck" data-id="c13"><span class="ct">使い終わったら、専用ユーザーを削除する</span></label><button type="button" class="go" data-go="cleanup">専用ユーザーを削除する →</button></li>
+</ul>
+<p class="small">チェックの状態は、このファイルを開いたブラウザごとに保存されます。別のブラウザや別のWindowsユーザーで開くと、最初の状態から表示されます。<button type="button" id="ck-reset" class="linkish">チェックをすべて外す</button></p>
+<div class="pager"><span></span><button type="button" class="done-btn" data-done="check">この章を完了にする</button><button type="button" class="pg next" data-go="about">Orcaとは →</button></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-about" data-key="about" hidden>
+<div class="crumb">はじめに</div>
+<h2 class="">Orcaとは</h2>
+<p>OrcaはStably AIが開発するオープンソース（MITライセンス）・無料の「ADE（Agent Development Environment）」です。Claude Code、Codex、Gemini CLI、Cursor CLIなどのCLIエージェントを、タスクごとに独立したgit worktreeで並列に動かせます。</p>
+<ul>
+<li>対応OS：macOS、Windows、Linux（iOS / Androidのコンパニオンアプリもあり）</li>
+<li>エージェント本体は同梱されず、自分でインストール・契約したClaude Code等をOrcaが起動する仕組み</li>
+<li>主な機能：worktree管理、差分ビュー（Annotate AI Diff）、内蔵ブラウザ、Claudeの利用量（5時間枠・週枠）表示、GitHub / Linear連携、WSL対応</li>
+<li>確認時点の最新版：1.4.323（2026年12月28日、wingetで確認）</li>
+</ul>
+
+<div class="pager"><button type="button" class="pg prev" data-go="check">← 進捗チェックリスト</button><button type="button" class="done-btn" data-done="about">この章を完了にする</button><button type="button" class="pg next" data-go="trust">提供元と信頼性 →</button></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-trust" data-key="trust" hidden>
+<div class="crumb">はじめに</div>
+<h2 class="">提供元と信頼性</h2>
+<p>提供元のStably AIは、サンフランシスコに本社を置く米国のスタートアップです（法人名はLovecast Inc.）。個人の学習用に使うには問題ない会社だと考えられます。ただしセキュリティ対応の透明性には弱さがあり、業務の機密コードに使うのは慎重に判断したほうがよいです。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>国籍・所在地</td>
+<td>米国（サンフランシスコ）。法人名はLovecast Inc.</td>
+</tr>
+<tr>
+<td>創業</td>
+<td>2022年。Y Combinator Winter 2022バッチ出身</td>
+</tr>
+<tr>
+<td>規模</td>
+<td>従業員 約25名</td>
+</tr>
+<tr>
+<td>創業者</td>
+<td>Jinjing Liang（CEO、元Google Chromeのシニアエンジニア）、Neil Parker（CTO、元Uberのテックリード）。どちらもCornell大学出身</td>
+</tr>
+<tr>
+<td>製品</td>
+<td>Orca（2026年3月公開の無料OSS）、Stably（AIがWebアプリのテストを作成・実行する法人向けサービスで、会社の主な収益源）。過去には結婚式などのライブ配信サービスLovecastを運営</td>
+</tr>
+<tr>
+<td>資金調達</td>
+<td>2022年1月のYCシード（12.5万ドル）。2025年にVercel AI Acceleratorに選ばれ、Vercel Venturesからも出資を受けた（金額は非公開）</td>
+</tr>
+<tr>
+<td>第三者認証</td>
+<td>SOC 2 Type I取得済み、Type IIは進行中。会社のサービスとしての記載で、主にStably向け。Orcaが対象かは不明。ISO 27001・ISMAP・HIPAAの取得情報やトラストセンターは見当たらない</td>
+</tr>
+</tbody>
+</table></div>
+<p>安心できる点は次のとおりです。</p>
+<ul>
+<li>創業者2人は大手テック企業での開発経験があり、YCとVercel Venturesが出資している</li>
+<li>OrcaはMITライセンスのオープンソースで、コードはすべてGitHubで公開されている。スター数は約12万（2026年11月時点）で、開発も活発。セキュリティポリシーも公開されている</li>
+<li>Windows版のインストーラーは、SignPath Foundationの証明書でコード署名されている</li>
+<li>コードやプロンプトがOrcaのモデル学習に使われることはないと明記されている。Claude Codeの通信は、OrcaのサーバーではなくAnthropicに直接届く</li>
+</ul>
+<p>気になる点は次のとおりです。</p>
+<ul>
+<li>2026年11月30日、ある企業の利用者が「社内のセキュリティ審査を通らなかった」理由をGitHubに投稿した（<a href="https://github.com/stablyai/orca/issues/52794" target="_blank" rel="noopener">issue #52794</a>）。9月18日に送った非公開の脆弱性報告が、2か月以上未対応のままになっていたことなどを挙げている。開発側は同日「すべて対応済み」と答えて閉じたが、具体的な説明はない</li>
+<li>外部の自動診断サービスでは、リスクスコア64/100（中程度）と評価された（<a href="https://securitycontext.com/r/stablyai/orca" target="_blank" rel="noopener">SecurityContext</a>、2026年12月27日時点）。過去のセキュリティ修正5件が、セキュリティ修正として告知されていなかったとされている</li>
+<li>「利用統計の送信をオフにしても通信が続く」という報告があった（<a href="https://github.com/stablyai/orca/issues/45214" target="_blank" rel="noopener">issue #45214</a>、2026年11月20日）。開発側は統計は止まっており、残りは更新確認などの通信だと説明した。あわせて、オフ設定が常に効くようにする修正（PR #45261）も入れた。どの版で修正されたかは確認できていない</li>
+<li>Orca自体の収益モデルは公開されておらず、今後の有料化や方針転換は読めない</li>
+</ul>
+<p>使うときは、次の対策をおすすめします。</p>
+<ul>
+<li>Orcaを最新版に保ち、Settings → Privacy の「Share anonymous usage data」をオフにする</li>
+<li>エージェントの権限を「承認を求める」に変える。初期値は、確認なしでコマンドの実行やファイルの編集を進める「フルアクセス」（Yoloモード）になっている</li>
+<li>スマホ連携は、使わないなら設定しない</li>
+</ul>
+<p>GitHubのissueは11月20日と12月1日時点の内容を確認したもので、その後の状況は確認できていません。</p>
+
+<div class="pager"><button type="button" class="pg prev" data-go="about">← Orcaとは</button><button type="button" class="done-btn" data-done="trust">この章を完了にする</button><button type="button" class="pg next" data-go="prep">1. 事前準備 →</button></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-prep" data-key="prep" hidden>
+<div class="crumb">導入手順</div>
+<h2 class="module">事前準備</h2>
+<p>Windows 11 Homeで追加の有料ソフトは不要です。Claude Codeは無料プランでは使えないため、Claude Pro以上の契約が前提です。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>必須度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Pro契約</td>
+<td>必須</td>
+<td>Claude Codeは Pro / Max / Ultra / Team / Enterprise / Console で利用可。無料プランは不可</td>
+</tr>
+<tr>
+<td>Git for Windows</td>
+<td>実質必須</td>
+<td>Orcaのworktreeはgitで動くため必要。Claude CodeもGit Bashがあれば Bash ツールが使える（無ければPowerShellで代替）</td>
+</tr>
+<tr>
+<td>作業用のgitリポジトリ</td>
+<td>不要</td>
+<td>事前に用意しなくてよい。ハンズオンのM0「0-3. サンプルリポジトリの作成」で、内容に合わせたテスト付きのTODOアプリ（<code>%USERPROFILE%\orca-handson\todo-app</code>）を作る</td>
+</tr>
+<tr>
+<td>GitHubアカウント</td>
+<td>任意</td>
+<td>PR作成やGitHub連携を使う場合</td>
+</tr>
+<tr>
+<td>WSL 2</td>
+<td>任意</td>
+<td>Linux環境で動かしたい場合のみ。Windows 11 Homeでも利用可能</td>
+</tr>
+</tbody>
+</table></div>
+<p>Git for Windowsなどの確認とインストールは、ハンズオン専用のユーザーを作ったあと、「新しいユーザーでの準備」で行います。普段のユーザーに入っていても、専用ユーザーから使えるとは限らないためです。</p>
+
+<div class="pager"><button type="button" class="pg prev" data-go="trust">← 提供元と信頼性</button><button type="button" class="done-btn" data-done="prep">この章を完了にする</button><button type="button" class="pg next" data-go="user">2. 専用ユーザーを作る →</button></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-user" data-key="user" hidden>
+<div class="crumb">導入手順</div>
+<h2 class="module">ハンズオン専用のWindowsユーザーを作る（推奨）</h2>
+<p>OrcaとClaude Codeは、どちらもユーザーフォルダ（<code>C:\Users\&lt;ユーザー名&gt;</code>）に入ります。Orcaは起動時に <code>~/.claude/settings.json</code> にフックを書き込みます。普段使うユーザーを汚したくない場合は、ハンズオン専用のユーザーを作り、この手順書とハンズオンをすべてそのユーザーで行います。ユーザーを消せば、ほとんどの痕跡はまとめて消えます。</p>
+<p>作るのは普段のユーザーで行います。管理者権限が必要です。</p>
+<ol>
+<li>設定 → アカウント → その他のユーザー → 「アカウントの追加」を押す。</li>
+<li>「このユーザーのサインイン情報を持っていません」→「Microsoft アカウントを持たないユーザーを追加する」を選ぶ。</li>
+<li>ユーザー名（例：<code>orca-handson</code>）、パスワード、秘密の質問を入力して作成する。</li>
+<li>アカウントの種類は「標準ユーザー」のままにする。インストール中に管理者権限を求められたら、普段のユーザーのパスワードを入力する。</li>
+<li>スタート → 自分のアイコン → 作ったユーザーを選んでサインインする。初回は準備に数分かかる。</li>
+</ol>
+<p>PowerShellで作る場合は、管理者として開いたPowerShellで次を実行します。</p>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">$pw = Read-Host -AsSecureString &quot;パスワード&quot;
+New-LocalUser -Name &quot;orca-handson&quot; -Password $pw -FullName &quot;Orca Handson&quot;
+Add-LocalGroupMember -Group &quot;Users&quot; -Member &quot;orca-handson&quot;
+</code></pre></div>
+<p>新しいユーザーで必要になるものは、次のとおりです。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>もの</th>
+<th>新しいユーザーでの作業</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Git for Windows</td>
+<td>既定ではPC全体に入るので、入れ済みなら不要。<code>git config --global</code> の設定だけ新しいユーザーでやり直す</td>
+</tr>
+<tr>
+<td>Node.js</td>
+<td>PC全体に入るので、入れ済みなら不要</td>
+</tr>
+<tr>
+<td>Orca</td>
+<td>ユーザーごとに入るので、新しいユーザーでインストールし直す</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td>ユーザーごとに入るので、インストールし直して、同じClaude Proのアカウントでログインする</td>
+</tr>
+<tr>
+<td>Codex CLI（ハンズオンM0）</td>
+<td>ユーザーごとに入るので、新しいユーザーで入れてログインする</td>
+</tr>
+<tr>
+<td>VS Code（ハンズオンM12）</td>
+<td>通常版はユーザーごとに入るので、使う場合は入れ直す</td>
+</tr>
+</tbody>
+</table></div>
+<p>同じClaude Proのアカウントで2つのユーザーからログインしても問題ありません。ただし、利用枠は共通です。</p>
+<p>新しいユーザーでは、<code>winget</code> がすぐに使えないことがあります。その場合は、Microsoft Storeで「アプリ インストーラー」を更新するか、少し待ってから試してください。</p>
+<p>普段のユーザーにすでにOrcaを入れている場合は、そのユーザーで次を実行して削除しておきます。インストール直後にOrcaが自動で起動するため、使っていなくても <code>%APPDATA%\orca</code> が作られています。Orcaを自分で起動して使った場合は、先に Settings → Advanced → Uninstall Orca でフックを外してください。</p>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">winget uninstall --id StablyAI.Orca -e
+Remove-Item &quot;$env:APPDATA\orca&quot; -Recurse -Force
+</code></pre></div>
+
+<div class="pager"><button type="button" class="pg prev" data-go="prep">← 1. 事前準備</button><button type="button" class="done-btn" data-done="user">この章を完了にする</button><button type="button" class="pg next" data-go="newuser">3. 新しいユーザーでの準備 →</button></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-newuser" data-key="newuser" hidden>
+<div class="crumb">導入手順</div>
+<h2 class="module">新しいユーザーでの準備（確認・インストール・アンインストール）</h2><nav class="chips" aria-label="この章の中"><a href="#sec-1" data-jump="sec-1">0. Claudeアプリを入れる（任意）</a><a href="#sec-2" data-jump="sec-2">1. 入っているか確認する</a><a href="#sec-3" data-jump="sec-3">2. 「なし」だったものを入れる</a><a href="#sec-4" data-jump="sec-4">3. 使い終わったらアンインストールする</a></nav>
+<p>専用ユーザーにサインインしたら、まず何が使えるかを確認します。PC全体に入っているものは、新しいユーザーからもそのまま使えるので、入れ直す必要はありません。</p>
+<h3 id="sec-1">0. Claudeアプリを入れる（任意）</h3>
+<p>専用ユーザーでもこの手順書やClaudeとのやり取りを見たい場合は、先にClaudeアプリ（デスクトップ版）を入れます。アプリはユーザーごとに登録されるので、普段のユーザーに入っていても専用ユーザーで入れ直します。これはClaude Codeとは別のアプリです。Orcaで使うClaude Codeは、この後の手順で別に入れます。</p>
+<ol>
+<li>専用ユーザーでWindowsにサインインする。</li>
+<li>ブラウザで <a href="https://claude.com/download" target="_blank" rel="noopener">claude.com/download</a> を開き、Windows版をダウンロードして実行する。</li>
+<li>「このアプリがデバイスに変更を加えることを許可しますか？」と出たら許可する。専用ユーザーは標準ユーザーなので、普段のユーザーのPINかパスワードを入力する。</li>
+<li>スタートメニューから「Claude」を開き、普段と同じClaudeアカウントでログインする。</li>
+<li>Claudeのプロジェクトで資料を管理している場合は、プロジェクトの一覧から開く。</li>
+</ol>
+<p>管理者の許可が取れない場合は、インストーラーが「Coworkなしでインストールする」よう提案してきます。その場合も、この手順書ややり取りを見るだけなら支障はありません。アプリを入れずに、専用ユーザーのブラウザで <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> にログインしても同じ画面を見られます。</p>
+<p>「普段のユーザーのPINかパスワードを入力する」の部分は、Windowsの一般的な動作にもとづく説明です。Claudeの公式ページには明記されていません。</p>
+<h3 id="sec-2">1. 入っているか確認する</h3>
+<p>専用ユーザーでPowerShellを開き、次をまとめて貼り付けて実行します。</p>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">foreach ($c in &quot;git&quot;,&quot;node&quot;,&quot;npm&quot;,&quot;claude&quot;,&quot;codex&quot;,&quot;code&quot;) {
+  $cmd = Get-Command $c -ErrorAction SilentlyContinue
+  if ($cmd) { &quot;{0,-7} あり  {1}&quot; -f $c, $cmd.Source } else { &quot;{0,-7} なし&quot; -f $c }
+}
+winget list --id StablyAI.Orca -e
+</code></pre></div>
+<p>「あり」と出たものは、右に表示される場所でどこに入っているか分かります。<code>C:\Program Files\...</code> ならPC全体、<code>C:\Users\&lt;ユーザー名&gt;\...</code> ならそのユーザーだけです。Orcaは最後の <code>winget list</code> で確認し、「入力条件に一致するパッケージが見つかりませんでした」と出れば未インストールです。Node.jsがある場合は、<code>node -v</code> でバージョンが22以上かも確かめます。</p>
+<h3 id="sec-3">2. 「なし」だったものを入れる</h3>
+<p>上から順に入れます。PC全体に入るものは管理者権限を求められるので、普段のユーザーのパスワードを入力します。入れたあとは、PowerShellを開き直してから確認します。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>もの</th>
+<th>入る場所</th>
+<th>インストール</th>
+<th>確認</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Git for Windows</td>
+<td>PC全体</td>
+<td><code>winget install --id Git.Git -e</code></td>
+<td><code>git --version</code></td>
+</tr>
+<tr>
+<td>Node.js（LTS）</td>
+<td>PC全体</td>
+<td><code>winget install --id OpenJS.NodeJS.LTS -e</code></td>
+<td><code>node -v</code></td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td>ユーザーごと</td>
+<td><code>irm https://claude.ai/install.ps1 | iex</code></td>
+<td><code>claude --version</code></td>
+</tr>
+<tr>
+<td>Orca</td>
+<td>ユーザーごと</td>
+<td><code>winget install --id StablyAI.Orca -e</code></td>
+<td><code>winget list --id StablyAI.Orca -e</code></td>
+</tr>
+<tr>
+<td>Codex CLI（ハンズオンM0で使用）</td>
+<td>ユーザーごと</td>
+<td><code>npm i -g @openai/codex</code></td>
+<td><code>codex --version</code></td>
+</tr>
+<tr>
+<td>VS Code（ハンズオンM12で使用）</td>
+<td>ユーザーごと</td>
+<td><code>winget install --id Microsoft.VisualStudioCode -e --scope user</code></td>
+<td><code>code --version</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Gitを入れたら（または「あり」だったら）、このユーザーで名前とメールアドレスを設定します。この設定はユーザーごとなので、普段のユーザーで設定済みでも必要です。</p>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">git config --global user.name &quot;Your Name&quot;
+git config --global user.email &quot;you@example.com&quot;
+</code></pre></div>
+<p>Codex CLIは Node.js の npm で入れるので、Node.js のあとに入れます。Claude CodeとOrcaの詳しい手順は、この後の節にあります。</p>
+<p>Codex CLIを入れたのに <code>codex --version</code> が「認識されない」と出る場合は、npmで入れたツールの置き場所（<code>%APPDATA%\npm</code>）がこのユーザーのPATHに入っていません。Node.jsを別のユーザーで入れた場合に起こります（専用ユーザーで実際に起き、次の手順で解決しました）。</p>
+<ol>
+<li>本体が入っているか確認する。一覧に <code>@openai/codex</code> があり、<code>True</code> と出れば手順2へ進む。<code>@openai/codex</code> がなければ、<code>npm i -g @openai/codex</code> をやり直す。</li>
+</ol>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">npm ls -g --depth=0
+Test-Path &quot;$env:APPDATA\npm\codex.cmd&quot;
+</code></pre></div>
+<ol start="2">
+<li>PATHに登録する。仕組みは「claude をPATHに登録する」と同じで、対象はこのユーザーだけです。</li>
+</ol>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">$dir = &quot;$env:APPDATA\npm&quot;
+$old = [Environment]::GetEnvironmentVariable(&quot;Path&quot;, &quot;User&quot;)
+if (($old -split &quot;;&quot;) -notcontains $dir) {
+  $new = (@($old, $dir) | Where-Object { $_ }) -join &quot;;&quot;
+  [Environment]::SetEnvironmentVariable(&quot;Path&quot;, $new, &quot;User&quot;)
+}
+</code></pre></div>
+<ol start="3">
+<li>PowerShell（と起動中のOrca）をすべて閉じて開き直し、<code>codex --version</code> でバージョンが出れば完了です。</li>
+</ol>
+<p><code>npm i -g</code> で「このシステムではスクリプトの実行が無効になっている」というエラーが出た場合は、先に <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> を一度実行します。</p>
+<p><code>codex</code> は、ユーザーフォルダの直下（<code>C:\Users\orca-handson</code>）ではなく、<code>todo-app</code> などの作業フォルダで起動してください。サンドボックスは起動したフォルダを書き込み可能にするため、直下で起動するとユーザーフォルダ全体に書き込み許可が残った、という<a href="https://github.com/openai/codex/issues/56996" target="_blank" rel="noopener">報告</a>があります。</p>
+<p>なお、Orca公式ドキュメントにはGitの要否が明記されていません。「worktreeがgitで作られる」という記述から、必要だと判断しています。</p>
+<h3 id="sec-4">3. 使い終わったらアンインストールする</h3>
+<p>ユーザーごとに入れたものは、専用ユーザーを削除すれば一緒に消えるので、個別のアンインストールは不要です。ユーザーを残したまま消したい場合は、専用ユーザーで次を実行します。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>もの</th>
+<th>アンインストール</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Orca</td>
+<td>先に Orca の Settings → Advanced → Uninstall Orca でフックを外し、そのあと <code>winget uninstall --id StablyAI.Orca -e</code>。最後に、残る設定フォルダを <code>Remove-Item &quot;$env:APPDATA\orca&quot; -Recurse -Force</code> で消す（インストール直後にOrcaが自動で起動するため、一度も使っていなくても作られる）</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td><code>Remove-Item &quot;$env:USERPROFILE\.local\bin\claude.exe&quot; -Force</code> と <code>Remove-Item &quot;$env:USERPROFILE\.local\share\claude&quot; -Recurse -Force</code>。設定も消すなら <code>~\.claude</code> フォルダと <code>~\.claude.json</code> も削除</td>
+</tr>
+<tr>
+<td>Codex CLI</td>
+<td><code>npm uninstall -g @openai/codex</code></td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td><code>winget uninstall --id Microsoft.VisualStudioCode -e</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>PC全体に入れたGitとNode.jsは、ユーザーを削除しても残ります。普段のユーザーも使うので、ハンズオンのためだけに入れて不要な場合に限り、どちらかのユーザーで次を実行して消します。</p>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">winget uninstall --id OpenJS.NodeJS.LTS -e
+winget uninstall --id Git.Git -e
+</code></pre></div>
+
+<div class="pager"><button type="button" class="pg prev" data-go="user">← 2. 専用ユーザーを作る</button><button type="button" class="done-btn" data-done="newuser">この章を完了にする</button><button type="button" class="pg next" data-go="claude">4. Claude Code を入れる →</button></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-claude" data-key="claude" hidden>
+<div class="crumb">導入手順</div>
+<h2 class="module">Claude Code のインストールと Claude Pro でのログイン</h2><nav class="chips" aria-label="この章の中"><a href="#sec-5" data-jump="sec-5">claude をPATHに登録する</a></nav>
+<p>OrcaはClaude Codeを同梱しないので、先にClaude Code本体を入れてPro契約でログインしておきます。Orcaは <code>~/.claude</code> のログイン情報をそのまま使うため、Orca側での認証設定は不要です。</p>
+<ol>
+<li>PowerShell（管理者でなくてよい）で公式のネイティブインストーラーを実行する。</li>
+</ol>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">irm https://claude.ai/install.ps1 | iex
+</code></pre></div>
+<ol start="2">
+<li>PowerShellを開き直して <code>claude --version</code> でバージョンが出ることを確認する。「認識されない」と出る場合や、インストールの最後に「is not in your PATH」と表示された場合は、この下の「claudeをPATHに登録する」を行う。</li>
+<li>任意のフォルダで <code>claude</code> を実行し、ブラウザが開いたら Claude Pro と同じアカウントでログインする（ログイン方法は「Claude account」系を選ぶ）。</li>
+<li>Claude Code内で <code>/status</code> を実行し、サブスクリプションでログインしていることと残り利用枠を確認する。<code>/exit</code> で終了。</li>
+<li>問題があれば <code>claude doctor</code> で診断する。</li>
+</ol>
+<h3 id="sec-5">claude をPATHに登録する</h3>
+<p>新しく作ったユーザーでは、Claude Codeの置き場所（<code>C:\Users\&lt;ユーザー名&gt;\.local\bin</code>）がPATHに登録されず、<code>claude</code> と打っても見つからないことがあります。PATHは、コマンド名だけを打ったときにWindowsがプログラムを探しに行くフォルダの一覧です。次をPowerShellで実行すると、このユーザーのPATHだけにフォルダが追加されます。普段のユーザーには影響せず、管理者権限も要りません。</p>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">$dir = &quot;$HOME\.local\bin&quot;
+$old = [Environment]::GetEnvironmentVariable(&quot;Path&quot;, &quot;User&quot;)
+if (($old -split &quot;;&quot;) -notcontains $dir) {
+  $new = (@($old, $dir) | Where-Object { $_ }) -join &quot;;&quot;
+  [Environment]::SetEnvironmentVariable(&quot;Path&quot;, $new, &quot;User&quot;)
+}
+</code></pre></div>
+<ol>
+<li>上のコマンドを実行する。すでに登録済みなら何も変わらず、2回実行しても重複しない。</li>
+<li>PowerShellの画面をすべて閉じて開き直す。PowerShellは起動時にPATHを読むため、開いたままの画面には反映されない。Orcaを起動中ならOrcaも終了して開き直す。</li>
+<li><code>claude --version</code> でバージョンが出れば完了。</li>
+</ol>
+<p>画面で操作する場合は、スタートメニューで「環境変数」と検索して「環境変数を編集」を開きます。上側の「ユーザー環境変数」の <code>Path</code> を選んで「編集」→「新規」と進み、<code>C:\Users\&lt;ユーザー名&gt;\.local\bin</code> を追加しても同じ結果になります。</p>
+<p>別の入れ方として <code>winget install Anthropic.ClaudeCode</code> もありますが、こちらは自動更新されません。ネイティブインストーラーはバックグラウンドで自動更新されるので推奨です。Orcaの公式ページにある <code>npm i -g @anthropic-ai/claude-code</code> でも動きますが、Node.js 18以上が別途必要になります。</p>
+<p>Proで使うときのポイントは次の3つです。</p>
+<ul>
+<li>利用枠はclaude.aiのチャットと共通で、5時間ごとのセッション枠と週ごとの枠がある。Orcaで並列に複数エージェントを走らせると枠を早く消費する</li>
+<li>環境変数 <code>ANTHROPIC_API_KEY</code> が設定されていると、サブスクリプションではなくAPI従量課金になる。設定していないことを確認する</li>
+<li>枠を超えた後も続けたい場合は、Proの「使用クレジット（usage credits）」を有効にするか、待つ</li>
+</ul>
+
+<div class="pager"><button type="button" class="pg prev" data-go="newuser">← 3. 新しいユーザーでの準備</button><button type="button" class="done-btn" data-done="claude">この章を完了にする</button><button type="button" class="pg next" data-go="orca">5. Orca を入れる →</button></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-orca" data-key="orca" hidden>
+<div class="crumb">導入手順</div>
+<h2 class="module">Orcaのインストール手順</h2>
+<ol>
+<li>インストーラーを入手する。どちらか一方でよい。
+<ul>
+<li>ブラウザ：<a href="https://orca.dev/download" target="_blank" rel="noopener">orca.dev/download</a> か、GitHubの最新リリースから <a href="https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe" target="_blank" rel="noopener">orca-windows-setup.exe</a>（一般的なIntel/AMD機）を取得。Snapdragon等のArm機は <code>orca-windows-setup-arm64.exe</code> を使う</li>
+<li>winget：PowerShellで <code>winget install --id StablyAI.Orca -e</code>
+<ul>
+<li class="fold-li"><details class="fold"><summary>コマンドの構成要素（クリックで開く）</summary><div class="fold-in">
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>要素</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>winget</code></td>
+<td>Windows標準のパッケージ管理ツール（Windows Package Manager）。Windows 11 Homeにも最初から入っている</td>
+</tr>
+<tr>
+<td><code>install</code></td>
+<td>パッケージをインストールするサブコマンド</td>
+</tr>
+<tr>
+<td><code>--id StablyAI.Orca</code></td>
+<td>入れるパッケージをIDで指定する。<code>StablyAI</code> が発行元、<code>Orca</code> がアプリ名</td>
+</tr>
+<tr>
+<td><code>-e</code></td>
+<td><code>--exact</code> の短縮形。IDが完全に一致するものだけを対象にし、似た名前の別パッケージを誤って入れるのを防ぐ</td>
+</tr>
+</tbody>
+</table></div>
+<p>初回は、パッケージの取得元（msstore）の利用規約に同意するか聞かれることがあるので、<code>Y</code> で進めます。入れる前に中身を確かめたいときは <code>winget show --id StablyAI.Orca -e</code> で、発行元やバージョンを確認できます。</p>
+</div></details></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>インストーラーを実行する（wingetの場合は自動で実行される）。ブラウザから入手してSmartScreenの警告が出た場合は、発行元を確認のうえ「詳細情報」→「実行」で進める（公式ドキュメントに記載はなく、一般的な対処）。インストールが終わると、Orcaが自動で一度起動する。</li>
+<li>Orcaを起動する。ホームフォルダへのアクセスを求められたら許可する（リポジトリ追加に必要）。</li>
+<li><code>~/.claude</code> などの設定をインポートするか聞かれる。Claude Codeを先に入れてある場合はインポートする。</li>
+<li>Settings → Terminal で既定シェルを PowerShell にする（公式の推奨）。WSLを入れていれば WSL も選べる。</li>
+<li>最新版を保つため、Settings → General → Updates で自動更新を「Install」にする（既定は「Check」）。</li>
+<li>Settings → Privacy で「Share anonymous usage data」をオフにする（利用統計の送信を止める）。</li>
+<li>スマホ連携（モバイルアプリとのペアリング）は、使わないなら設定しない。</li>
+<li>Settings → Agents（日本語表示では 設定 → Agent）の「Permissions」（権限）を、「Ask for approval」（承認を求める）に変える。初期値は「Full access」（フルアクセス）で、エージェントが確認なしでコマンドの実行やファイルの編集を進める。初回の設定画面に出る「Yolo モード」も同じ設定で、最初はオンになっている。</li>
+</ol>
+<p>インストーラーは <code>orca</code> コマンド（Orca CLI）をPATHに追加します。Visual C++ 再頒布可能パッケージは不要です。</p>
+<p>手順6〜9は「提供元と信頼性」で挙げた安全対策です。フルアクセスを使う場合は、練習用のリポジトリだけにしてください。</p>
+
+<div class="pager"><button type="button" class="pg prev" data-go="claude">← 4. Claude Code を入れる</button><button type="button" class="done-btn" data-done="orca">この章を完了にする</button><button type="button" class="pg next" data-go="link">6. 連携を確認する →</button></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-link" data-key="link" hidden>
+<div class="crumb">導入手順</div>
+<h2 class="module">Orca と Claude Code の連携を確認する</h2>
+<p>この手順書では、OrcaがClaude Codeのログインを認識していることまでを確かめます。リポジトリの登録、worktreeの作成、Claude Codeの起動はハンズオンで体験するので、ここでは行いません。</p>
+<ol>
+<li>Orcaを起動し、ステータスバーにClaudeの利用量（5時間枠・週枠）が表示されていることを確認する。表示されていれば、Orcaは <code>~/.claude</code> のログイン情報を読めている</li>
+<li>表示されない場合は、Settings → Accounts → Claude で「Claude usage polling」がオンになっているか確かめる。それでも出ないときは、PowerShellで <code>claude</code> を実行してログイン済みかを確認し、Orcaを再起動する</li>
+<li>Settings → Agents を開き、Claude Codeが一覧にあることを確認する</li>
+</ol>
+<p>ここまでできれば導入は完了です。この後はハンズオンに進みます。</p>
+<ul>
+<li>M0：練習用のTODOアプリのリポジトリを作る</li>
+<li>M2：そのリポジトリをOrcaに登録し、最初のworktreeでClaude Codeを起動する</li>
+</ul>
+
+<div class="pager"><button type="button" class="pg prev" data-go="orca">← 5. Orca を入れる</button><button type="button" class="done-btn" data-done="link">この章を完了にする</button><button type="button" class="pg next" data-go="trouble">注意点とトラブル対処 →</button></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-trouble" data-key="trouble" hidden>
+<div class="crumb">困ったとき・後片付け</div>
+<h2 class="">注意点とトラブル対処</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>対処</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OrcaでClaude Codeが起動しない</td>
+<td>Orcaの外のPowerShellで <code>claude</code> が動くか確認。Orcaを再起動してPATHを読み直させるか、ターミナルのRestartチップを使う</td>
+</tr>
+<tr>
+<td><code>claude</code> が「認識されない」</td>
+<td>インストール直後はPATH未反映。ターミナルを開き直す。続く場合は <code>%USERPROFILE%\.local\bin</code> がPATHにあるか確認</td>
+</tr>
+<tr>
+<td>Git Bashが見つからない</td>
+<td><code>~/.claude/settings.json</code> の <code>env</code> に <code>CLAUDE_CODE_GIT_BASH_PATH</code>（例：<code>C:\\Program Files\\Git\\bin\\bash.exe</code>）を設定</td>
+</tr>
+<tr>
+<td>worktreeの作成に失敗する</td>
+<td><code>git fetch origin</code> を実行する。同じブランチのworktreeが残っていれば片付ける</td>
+</tr>
+<tr>
+<td>API課金になっている</td>
+<td><code>ANTHROPIC_API_KEY</code> を削除し、Claude Codeで <code>/login</code> を実行してサブスクリプションで入り直す</td>
+</tr>
+<tr>
+<td>利用上限にすぐ達する</td>
+<td>並列数を減らす。Proでは並列は2つ程度から試すのが安全（目安であり公式の数値ではない）</td>
+</tr>
+<tr>
+<td>ログを見たい</td>
+<td><code>%APPDATA%\Orca\logs</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>OrcaのWindows版は管理者権限なしで動きます。管理者として動かすと、外部PowerShellから使う <code>orca</code> コマンドも同じ権限で動かす必要があるので、通常は一般ユーザーのままで使います。</p>
+
+<div class="pager"><button type="button" class="pg prev" data-go="link">← 6. 連携を確認する</button><button type="button" class="done-btn" data-done="trouble">この章を完了にする</button><button type="button" class="pg next" data-go="cleanup">専用ユーザーを削除する →</button></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-cleanup" data-key="cleanup" hidden>
+<div class="crumb">困ったとき・後片付け</div>
+<h2 class="">使い終わったら専用ユーザーを削除する</h2><nav class="chips" aria-label="この章の中"><a href="#sec-6" data-jump="sec-6">Codexのサンドボックスを片付ける</a></nav>
+<p>専用ユーザーを削除すると、そのユーザーのフォルダごと消えます。Orca、Claude Code、Codex、それぞれの設定とログイン情報もまとめて消えます。残したいファイル（ハンズオンの成果物など）があれば、先に普段のユーザーから見える場所へコピーしてください。</p>
+<ol>
+<li>専用ユーザーからサインアウトする。サインインしたままだと削除できない。</li>
+<li>普段のユーザーで、設定 → アカウント → その他のユーザー を開く。</li>
+<li>専用ユーザーを選び、「削除」を押す。</li>
+<li>「アカウントとデータの削除」を押す。</li>
+<li>エクスプローラーで <code>C:\Users</code> を開き、専用ユーザーのフォルダが残っていないことを確かめる。</li>
+</ol>
+<p>PowerShellで削除する場合は、管理者として開いたPowerShellで次を実行します。ただし、この方法ではユーザーフォルダは消えないので、上の手順4の画面を使うほうが確実です。</p>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">Remove-LocalUser -Name &quot;orca-handson&quot;
+</code></pre></div>
+<p>Claudeのログインは、ユーザーを消すとこのPCからは消えます。念のため、claude.aiの設定画面でサインイン中のセッションを確認してもかまいません。</p>
+<h3 id="sec-6">Codexのサンドボックスを片付ける</h3>
+<p>Codexでサンドボックスを作った場合（作成時に管理者権限を求められたもの）は、専用ユーザーを削除しても一部がPCに残ります。サンドボックスはPC全体の設定として作られ、Codexには元に戻す機能がないためです。公式ドキュメントにも削除方法は書かれていません。ただし、普段のユーザーでもCodexのサンドボックスを使っていると、これらを共用しています。消す前に必ず、下の「消す前の確認」を行ってください。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>作られるもの</th>
+<th>専用ユーザーの削除時</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C:\Users\orca-handson\.codex</code> の設定やログイン情報</td>
+<td>消える</td>
+</tr>
+<tr>
+<td>Windowsユーザー <code>CodexSandboxOffline</code>、<code>CodexSandboxOnline</code></td>
+<td>残る</td>
+</tr>
+<tr>
+<td>グループ <code>CodexSandboxUsers</code></td>
+<td>残る</td>
+</tr>
+<tr>
+<td>ファイアウォールの規則（<code>codex_sandbox_offline_</code> で始まる3つ）</td>
+<td>残る</td>
+</tr>
+<tr>
+<td>2つのユーザーをサインイン画面から隠すレジストリの設定</td>
+<td>残る</td>
+</tr>
+<tr>
+<td><code>C:\Windows</code> や <code>C:\Program Files</code> などに付いた読み取り許可</td>
+<td>残る</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>消す前の確認：普段のユーザーでCodexを使っていないか</strong></p>
+<p>ハンズオンのあと、普段のユーザーでもCodexを使い始めているかもしれません。普段のユーザーでPowerShellを開き、次を実行します。</p>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">Get-Command codex -ErrorAction SilentlyContinue
+Test-Path &quot;$HOME\.codex\.sandbox&quot;
+</code></pre></div>
+<ul>
+<li>1行目で何も表示されず、2行目が <code>False</code> ：普段のユーザーではCodexもサンドボックスも使っていません。次の手順で消してかまいません</li>
+<li>2行目が <code>True</code> ：普段のユーザーでもサンドボックスを作っています。共用しているので、この節の作業は行わずに残してください</li>
+<li>1行目に表示があり、2行目が <code>False</code> ：Codexは入っていますが、サンドボックスはまだ作っていません。今後使う予定があれば、消さずに残しておくと作り直す手間が省けます</li>
+</ul>
+<p>サンドボックスを作ると <code>.codex\.sandbox</code> フォルダができる、という点は非公式の解説にもとづいています。専用ユーザーを削除する前なら、専用ユーザーで同じ <code>Test-Path</code> を実行すると <code>True</code> になるので、判定が正しいか確かめられます。</p>
+<p>専用ユーザーを削除したあと、普段のユーザーで管理者として開いたPowerShellで、次の順に実行します。名前はCodexの版で変わることがあるので、先に一覧で確認してから消します。</p>
+<ol>
+<li>残っているものを確認する（表示するだけ）。</li>
+</ol>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">Get-LocalUser CodexSandbox*
+Get-LocalGroup CodexSandbox*
+Get-NetFirewallRule | Where-Object { $_.Name -like &quot;codex_sandbox*&quot; -or $_.DisplayName -like &quot;codex_sandbox*&quot; } | Select-Object Name, DisplayName
+Get-CimInstance Win32_UserProfile | Where-Object { $_.LocalPath -like &quot;*CodexSandbox*&quot; } | Select-Object LocalPath
+</code></pre></div>
+<ol start="2">
+<li>1で表示されたものだけを消す。上から、ユーザーフォルダ、ユーザー、グループ、ファイアウォールの規則、レジストリの設定の順です。</li>
+</ol>
+<div class="code"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-powershell">Get-CimInstance Win32_UserProfile | Where-Object { $_.LocalPath -like &quot;*CodexSandbox*&quot; } | Remove-CimInstance
+Remove-LocalUser -Name CodexSandboxOffline, CodexSandboxOnline
+Remove-LocalGroup -Name CodexSandboxUsers
+Get-NetFirewallRule | Where-Object { $_.Name -like &quot;codex_sandbox*&quot; -or $_.DisplayName -like &quot;codex_sandbox*&quot; } | Remove-NetFirewallRule
+$key = &quot;HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList&quot;
+Remove-ItemProperty -Path $key -Name CodexSandboxOffline, CodexSandboxOnline -ErrorAction SilentlyContinue
+</code></pre></div>
+<ol start="3">
+<li>もう一度手順1を実行し、何も表示されなければ完了です。</li>
+</ol>
+<p><code>C:\Windows</code> などに付いた読み取り許可は、グループを消すと「不明なアカウント」の許可として残ります。誰にも当てはまらない許可なので実害はなく、この手順書ではそのままにしています。</p>
+<p>上の内容は、Codexのソースコードを調べた<a href="https://gist.github.com/cr0mix/d7c86ea75e106e7fb4d3e2a4cc1061a9" target="_blank" rel="noopener">非公式の解説</a>にもとづいています。このPCではまだ試していないので、手順1で表示された内容が表と違う場合は、消す前に確認してください。</p>
+
+<div class="pager"><button type="button" class="pg prev" data-go="trouble">← 注意点とトラブル対処</button><button type="button" class="done-btn" data-done="cleanup">この章を完了にする</button><button type="button" class="pg next" data-go="refs">出典 →</button></div>
+</section>
+<section class="panel" role="tabpanel" id="panel-refs" data-key="refs" hidden>
+<div class="crumb">付録</div>
+<h2 class="appendix">出典</h2>
+<ul>
+<li><a href="https://orca.dev/" target="_blank" rel="noopener">Orca 公式サイト</a></li>
+<li><a href="https://github.com/stablyai/orca" target="_blank" rel="noopener">Orca README（GitHub）</a></li>
+<li><a href="https://orca.dev/docs/install" target="_blank" rel="noopener">Orca Docs: Install</a></li>
+<li><a href="https://orca.dev/docs/first-session" target="_blank" rel="noopener">Orca Docs: Your first 3-agent session</a></li>
+<li><a href="https://orca.dev/docs/agents/claude-code" target="_blank" rel="noopener">Orca Docs: Claude Code in Orca</a></li>
+<li><a href="https://orca.dev/docs/agents/usage-tracking" target="_blank" rel="noopener">Orca Docs: Usage &amp; rate-limit tracking</a></li>
+<li><a href="https://orca.dev/docs/terminal" target="_blank" rel="noopener">Orca Docs: Terminal</a></li>
+<li><a href="https://orca.dev/docs/wsl-hosts" target="_blank" rel="noopener">Orca Docs: WSL Hosts</a></li>
+<li><a href="https://orca.dev/docs/troubleshooting" target="_blank" rel="noopener">Orca Docs: Troubleshooting</a></li>
+<li><a href="https://wingetly.io/apps/stably-ai/orca" target="_blank" rel="noopener">winget: StablyAI.Orca</a></li>
+<li><a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener">Claude Code Docs: Advanced setup</a></li>
+<li><a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan" target="_blank" rel="noopener">Claude ヘルプ: Pro / Max / Ultra プランで Claude Code を使う</a></li>
+<li><a href="https://www.ycombinator.com/companies/stably-ai-orca" target="_blank" rel="noopener">Y Combinator: Stably AI (Orca)</a></li>
+<li><a href="https://app.dealroom.co/companies/stably_ai_orca" target="_blank" rel="noopener">Dealroom: Stably AI (Orca)</a></li>
+<li><a href="https://docs.stably.ai/security" target="_blank" rel="noopener">Stably Docs: Security</a></li>
+<li><a href="https://orca.dev/docs/telemetry" target="_blank" rel="noopener">Orca Docs: Privacy &amp; Telemetry</a></li>
+<li><a href="https://eu.36kr.com/en/p/4114596138010112" target="_blank" rel="noopener">36Kr: Orca と Stably AI の創業ストーリー</a></li>
+<li><a href="https://github.com/stablyai/orca/issues/52794" target="_blank" rel="noopener">GitHub issue #52794（企業のセキュリティ審査）</a></li>
+<li><a href="https://github.com/stablyai/orca/issues/45214" target="_blank" rel="noopener">GitHub issue #45214（利用統計のオフ設定）</a></li>
+<li><a href="https://securitycontext.com/r/stablyai/orca" target="_blank" rel="noopener">SecurityContext: stablyai/orca</a></li>
+<li><a href="https://arte.itlibra.com/ja/articles/orca-install-changes-and-uninstall" target="_blank" rel="noopener">AI Arte: Orcaのインストールによる変更とアンインストール（第三者の解説）</a></li>
+<li><a href="https://claude.com/docs/desktop/deploy-windows.md" target="_blank" rel="noopener">Claude Docs: Deploy Claude Desktop for Windows</a></li>
+<li><a href="https://support.claude.com/en/articles/10065433" target="_blank" rel="noopener">Claude ヘルプ: Claude Desktop のインストール</a></li>
+<li><a href="https://gist.github.com/cr0mix/d7c86ea75e106e7fb4d3e2a4cc1061a9" target="_blank" rel="noopener">Codex Windowsサンドボックスが作るもの（非公式の解説）</a></li>
+<li><a href="https://github.com/openai/codex/issues/56996" target="_blank" rel="noopener">GitHub openai/codex issue #56996（書き込み許可が残る報告）</a></li>
+</ul>
+
+<div class="pager"><button type="button" class="pg prev" data-go="cleanup">← 専用ユーザーを削除する</button><button type="button" class="done-btn" data-done="refs">この章を完了にする</button><span></span></div>
+</section>
+  </main>
+</div>
+<script>
+(function(){
+  var STORE = 'orca-install-v1';
+  var DEFAULTS = {};
+  var state = {}; try { state = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch(e) {}
+  state.done = state.done || {};
+  state.checks = state.checks || {};
+  function save(){ try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e) {} }
+  function checked(id){ return Object.prototype.hasOwnProperty.call(state.checks, id) ? !!state.checks[id] : !!DEFAULTS[id]; }
+
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+  var keys = panels.map(function(p){ return p.dataset.key; });
+  var idToKey = {};
+  panels.forEach(function(p){ p.querySelectorAll('[id]').forEach(function(el){ idToKey[el.id] = p.dataset.key; }); });
+  var cks = Array.prototype.slice.call(document.querySelectorAll('.ck'));
+
+  function show(key, opts){
+    opts = opts || {};
+    if (keys.indexOf(key) < 0) key = keys[0];
+    panels.forEach(function(p){ p.hidden = p.dataset.key !== key; });
+    btns.forEach(function(b){ var on = b.dataset.key === key; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+    state.last = key; save();
+    if (!opts.keepHash) { try { history.replaceState(null, '', '#' + key); } catch(e) {} }
+    if (opts.anchor) { var el = document.getElementById(opts.anchor); if (el) { el.scrollIntoView(); return; } }
+    if (!opts.noScroll) window.scrollTo(0, 0);
+    document.body.classList.remove('menu-open');
+  }
+
+  function refresh(){
+    var dn = 0;
+    btns.forEach(function(b){ var d = !!state.done[b.dataset.key]; b.classList.toggle('done', d); if (d) dn++; });
+    document.getElementById('prog-bar').style.width = Math.round(dn / btns.length * 100) + '%';
+    document.getElementById('prog-text').textContent = '完了 ' + dn + ' / ' + btns.length;
+    document.querySelectorAll('.done-btn').forEach(function(b){
+      var d = !!state.done[b.dataset.done]; b.classList.toggle('on', d); b.textContent = d ? '✓ 完了済み（取り消す）' : 'この章を完了にする';
+    });
+    var n = 0;
+    cks.forEach(function(c){ var on = checked(c.dataset.id); c.checked = on; c.closest('li').classList.toggle('on', on); if (on) n++; });
+    document.getElementById('ck-bar').style.width = Math.round(n / cks.length * 100) + '%';
+    document.getElementById('ck-text').textContent = 'チェック ' + n + ' / ' + cks.length;
+  }
+
+  cks.forEach(function(c){ c.addEventListener('change', function(){ state.checks[c.dataset.id] = c.checked; save(); refresh(); }); });
+  document.getElementById('ck-reset').addEventListener('click', function(){
+    cks.forEach(function(c){ state.checks[c.dataset.id] = false; }); save(); refresh();
+  });
+  btns.forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.key); }); });
+  document.getElementById('tabs').addEventListener('keydown', function(e){
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var i = btns.indexOf(document.activeElement); if (i < 0) return;
+    e.preventDefault(); var j = Math.max(0, Math.min(btns.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+    btns[j].focus(); show(btns[j].dataset.key);
+  });
+  document.querySelectorAll('.pg, .go').forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.go); }); });
+  document.querySelectorAll('.done-btn').forEach(function(b){
+    b.addEventListener('click', function(){ var k = b.dataset.done; if (state.done[k]) delete state.done[k]; else state.done[k] = true; save(); refresh(); });
+  });
+  document.querySelectorAll('.chips a').forEach(function(a){
+    a.addEventListener('click', function(e){ e.preventDefault(); var el = document.getElementById(a.dataset.jump); if (el) el.scrollIntoView({ behavior:'smooth' }); });
+  });
+  document.getElementById('menu-btn').addEventListener('click', function(){
+    var open = document.body.classList.toggle('menu-open'); this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.querySelectorAll('.code .copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var code = btn.closest('.code').querySelector('code').textContent;
+      var done = function(){ btn.textContent = 'コピーしました'; setTimeout(function(){ btn.textContent = 'コピー'; }, 1500); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(done, function(){ fallback(code); done(); });
+      else { fallback(code); done(); }
+    });
+  });
+  function fallback(text){
+    var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(e) {} document.body.removeChild(ta);
+  }
+  function fromHash(){
+    var h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch(e) {}
+    if (!h) return false;
+    if (keys.indexOf(h) >= 0) { show(h, { keepHash:true }); return true; }
+    if (idToKey[h]) { show(idToKey[h], { keepHash:true, anchor:h }); return true; }
+    return false;
+  }
+  window.addEventListener('hashchange', fromHash);
+  refresh();
+  if (!fromHash()) show(state.last || keys[0], { noScroll:true });
+})();
+</script>
+</body>
+</html>

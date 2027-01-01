@@ -1,0 +1,10 @@
+# gitleaks の設定。標準の検出ルールをすべて使う。
+[extend]
+useDefault = true
+
+# ハンズオンの HTML に埋め込んだ Mermaid のプログラムの一部が、鍵と間違えて検出される。
+# 次の 2 つの文字列に完全に一致するものだけを、誤検知として除く。
+[[allowlists]]
+description = "Mermaid 13.0.0 (minified code, not a secret)"
+regexTarget = "secret"
+regexes = ['''^a=this\.probe=new$''', '''^o=r\.length-1$''']

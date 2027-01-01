@@ -1,0 +1,18 @@
+# 公開してよいファイルだけを通す（許可リスト方式）。
+# ここに書いていないファイルは、フォルダに置いても Git に入らない。
+/*
+!/.gitignore
+!/.gitattributes
+!/.gitleaks.toml
+!/README.md
+!/LICENSE
+!/LICENSE-CODE
+!/THIRD_PARTY_NOTICES.md
+
+!/orca-install/
+/orca-install/*
+!/orca-install/orca-install.html
+
+!/orca-handson/
+/orca-handson/*
+!/orca-handson/orca-handson.html
